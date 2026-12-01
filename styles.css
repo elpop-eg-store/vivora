@@ -40,3 +40,6 @@ textarea.field{min-height:80px;resize:vertical;font-family:inherit}
 .wa-float svg{width:28px;height:28px}
 @media(min-width:850px){.wa-float{width:60px;height:60px}}
 .topline b{color:var(--lime)}
+/* icon + bidi fixes */
+.search:before{content:none}
+.cat span{direction:ltr;unicode-bidi:isolate}
