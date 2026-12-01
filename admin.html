@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>VIVORA | لوحة التحكم</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .adminWrap{max-width:1080px;margin:26px auto 60px;padding:0 18px}
+  .gate{max-width:420px;margin:12vh auto;padding:26px;border:1px solid var(--line);border-radius:22px;background:#fff;box-shadow:var(--shadow)}
+  .gate h1{font-size:22px;margin:0 0 6px}
+  .gate p{color:var(--muted);font-size:13px;margin:0 0 18px}
+  .tabs{display:flex;gap:8px;margin:18px 0}
+  .tab{border:1px solid var(--line);background:#fff;padding:10px 16px;border-radius:30px;font-weight:800;font-size:13px}
+  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .panel{display:none}.panel.on{display:block}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .admItem{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:10px;background:#fff;margin-bottom:10px}
+  .admItem img{width:54px;height:64px;object-fit:cover;border-radius:10px;background:#f3eee8}
+  .admItem .grow{flex:1;min-width:0}
+  .admItem b{font-size:13px;display:block}
+  .admItem small{color:var(--muted);font-size:11px}
+  .mini{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;background:#fff}
+  .mini.danger{color:#c22;border-color:#f0c8c8}
+  .card{border:1px solid var(--line);border-radius:18px;padding:16px;background:#fff;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:620px){.grid2{grid-template-columns:1fr}}
+  .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .stat div{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+  .stat b{display:block;font-size:20px;font-weight:900}
+  .stat small{color:var(--muted);font-size:11px}
+  .note{background:#fff8e6;border:1px solid #f2e3b8;border-radius:12px;padding:10px 12px;font-size:12px;color:#6b5a20;margin-bottom:14px}
+</style>
+</head>
+<body>
+
+<div id="gate" class="gate">
+  <h1>لوحة تحكم VIVORA</h1>
+  <p>ادخل كلمة المرور للدخول.</p>
+  <form id="gateForm">
+    <input class="field" id="pw" type="password" placeholder="كلمة المرور" autocomplete="current-password" required>
+    <p class="err" id="gateErr">كلمة المرور غير صحيحة.</p>
+    <button class="primary" type="submit" style="width:100%;justify-content:center">دخول</button>
+  </form>
+  <p class="fineprint">الحماية هنا بسيطة لأن الموقع ثابت من غير سيرفر — بتغطي الوصول العارض، مش حماية كاملة.</p>
+</div>
+
+<div id="app" class="adminWrap" style="display:none">
+  <div class="row" style="justify-content:space-between">
+    <div><div class="logo">VIVO<span>RA.</span></div><small style="color:var(--muted)">لوحة التحكم</small></div>
+    <div class="row"><a class="mini" href="index.html" target="_blank">فتح المتجر ↗</a><button class="mini danger" onclick="logout()">خروج</button></div>
+  </div>
+
+  <div class="stat">
+    <div><b id="stProducts">0</b><small>منتج</small></div>
+    <div><b id="stOrders">0</b><small>طلب</small></div>
+    <div><b id="stValue">0</b><small>قيمة الطلبات (ج.م)</small></div>
+  </div>
+
+  <div class="note">الطلبات اللي بتظهر هنا هي اللي اتسجلت على الجهاز ده. الطلبات الحقيقية بتوصلك على واتساب لحظة التأكيد، وده المصدر الأساسي.</div>
+
+  <div class="tabs">
+    <button class="tab on" data-p="products" onclick="showTab('products')">المنتجات</button>
+    <button class="tab" data-p="orders" onclick="showTab('orders')">الطلبات</button>
+    <button class="tab" data-p="settings" onclick="showTab('settings')">الإعدادات</button>
+  </div>
+
+  <div class="panel on" id="panel-products">
+    <div class="card">
+      <h2 id="formTitle">إضافة منتج</h2>
+      <form id="prodForm">
+        <div class="grid2">
+          <div><label>اسم المنتج</label><input class="field" id="pName" required placeholder="مثال: تيشيرت قطن"></div>
+          <div><label>القسم</label><select class="field" id="pCat"><option>ملابس</option><option>إلكترونيات</option><option>منزل</option><option>إكسسوارات</option></select></div>
+          <div><label>السعر (ج.م)</label><input class="field" id="pPrice" type="number" min="1" required></div>
+          <div><label>وصف قصير</label><input class="field" id="pDesc" placeholder="اختياري"></div>
+        </div>
+        <label>رابط الصورة</label>
+        <input class="field" id="pImg" placeholder="https://... أو ارفع صورة">
+        <label>أو ارفع صورة من جهازك</label>
+        <input class="field" id="pFile" type="file" accept="image/*">
+        <div class="row" style="margin-top:8px">
+          <button class="primary" type="submit">حفظ المنتج</button>
+          <button class="mini" type="button" onclick="resetForm()">إلغاء</button>
+        </div>
+      </form>
+    </div>
+    <div id="prodList"></div>
+  </div>
+
+  <div class="panel" id="panel-orders">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">الطلبات</h2>
+        <button class="mini" onclick="exportCsv()">تصدير CSV</button>
+      </div>
+    </div>
+    <div id="orderList"></div>
+  </div>
+
+  <div class="panel" id="panel-settings">
+    <div class="card">
+      <h2>بيانات المتجر</h2>
+      <label>رقم واتساب (بصيغة دولية بدون +)</label>
+      <input class="field" id="sWa" placeholder="201111465578">
+      <label>شريط أعلى الصفحة</label>
+      <input class="field" id="sTop">
+      <label>إيميل المتجر</label>
+      <input class="field" id="sMail">
+      <button class="primary" onclick="saveSettings()">حفظ الإعدادات</button>
+    </div>
+    <div class="card">
+      <h2>الكتالوج</h2>
+      <div class="row">
+        <button class="mini" onclick="exportJson()">تصدير الكتالوج (JSON)</button>
+        <label class="mini" style="cursor:pointer">استيراد كتالوج<input type="file" id="impFile" accept="application/json" style="display:none" onchange="importJson(this)"></label>
+        <button class="mini danger" onclick="resetCatalog()">رجوع للكتالوج الأصلي</button>
+      </div>
+      <p class="fineprint">التعديلات بتتخزن في المتصفح ده. عشان تظهر لكل الزوار، صدّر الملف وارفعه في الريبو مكان products.js.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="products.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
